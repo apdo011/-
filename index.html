@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المساعد الذكي الخارق V2.0 🚀📸🎤</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- 1. استيراد مكتبات حل المعادلات الرياضية (MathJax) -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <!-- 2. استيراد مكتبة جوجل الرسمية للذكاء الاصطناعي -->
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/genai": "https://esm.run/@google/genai"
+        }
+      }
+    </script>
+
+    <style>
+        /* التنسيقات الهيكلية والألوان */
+        :root { 
+            --bg-dark: #0f172a; 
+            --card-bg: #1e293b; 
+            --primary: #3b82f6; 
+            --primary-hover: #2563eb;
+            --text-light: #f8fafc; 
+            --border-color: #334155;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        
+        body { 
+            background: linear-gradient(135deg, var(--bg-dark), #000000); 
+            color: var(--text-light); 
+            min-height: 100vh;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            padding: 20px; 
+        }
+
+        header { text-align: center; margin-bottom: 25px; animation: fadeInDown 0.8s ease; }
+        header h1 { font-size: 2rem; background: -webkit-linear-gradient(#3b82f6, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        header p { color: #94a3b8; font-size: 1rem; margin-top: 5px; }
+
+        .container { 
+            width: 100%; 
+            max-width: 800px; 
+            background: var(--card-bg); 
+            border: 1px solid var(--border-color); 
+            border-radius: 20px; 
+            padding: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #cbd5e1; }
+        
+        input[type="password"], textarea { 
+            width: 100%; 
+            background: var(--bg-dark); 
+            border: 2px solid var(--border-color); 
+            color: white; 
+            padding: 12px; 
+            border-radius: 12px; 
+            font-size: 1rem; 
+            transition: all 0.3s ease; 
+            outline: none;
+        }
+        
+        input[type="password"]:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+        textarea { min-height: 100px; resize: vertical; }
+
+        /* منطقة أدوات الإدخال الجديدة */
+        .input-actions-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            background: #1e293b;
+            color: #94a3b8;
+            border: 2px solid #334155;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .tool-btn:hover { border-color: var(--primary); color: white; background: #26334a; }
+        .tool-btn i { font-size: 1.1rem; }
+        
+        /* حالة نشطة للميكروفون */
+        .tool-btn.listening { background: var(--danger); border-color: var(--danger); color: white; animation: pulseMic 1.5s infinite; }
+
+        /* مجموعة أزرار الملفات والكاميرا */
+        .file-camera-group { display: flex; gap: 10px; flex-grow: 1; }
+        .action-submit { flex: 1; }
+
+        button.main-submit-btn { 
+            width: 100%;
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 12px; 
+            font-size: 1.1rem; 
+            font-weight: bold; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        button.main-submit-btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+        button.main-submit-btn:active { transform: translateY(0); }
+        
+        .result-container {
+            margin-top: 25px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .result-box { 
+            background: var(--bg-dark); 
+            border: 1px solid var(--border-color); 
+            padding: 20px; 
+            border-radius: 12px; 
+            line-height: 1.8; 
+            font-size: 1rem;
+            white-space: pre-wrap;
+            border-right: 4px solid var(--success);
+            overflow-x: auto; /* مهم للمعادلات الطويلة */
+        }
+
+        /* حركات الأنيميشن */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+        
+        .loader { display: none; text-align: center; margin: 15px 0; color: var(--primary); font-size: 1.3rem; }
+        .spin { animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* معاينة الصورة */
+        #imagePreview { max-width: 100%; max-height: 250px; border-radius: 12px; margin-top: 10px; display: none; border: 2px dashed var(--border-color); object-fit: contain; }
+
+        /* تنسيقات نافذة الكاميرا المنبثقة (Modal) */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.8); backdrop-filter: blur(5px); }
+        .modal-content { background-color: var(--card-bg); margin: 10% auto; padding: 20px; border: 1px solid var(--border-color); width: 80%; max-width: 600px; border-radius: 15px; text-align: center; }
+        .close-modal { color: #94a3b8; float: left; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close-modal:hover { color: white; }
+        #videoStream { width: 100%; border-radius: 10px; border: 2px solid var(--border-color); margin: 15px 0; transform: scaleX(-1); /* مرآة للكاميرا الأمامية */ }
+        .capture-btn { background: var(--danger); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; margin: 0 auto; }
+        #canvasHidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><i class="fa-solid fa-bolt"></i> المساعد الذكي الخارق <span style="font-size: 0.8rem; vertical-align: middle; color: #94a3b8;">V2.0</span></h1>
+        <p>الآن مع دعم المعادلات الرياضية، الكاميرا، والميكروفون! 📸🎤🚀</p>
+    </header>
+
+    <div class="container">
+        <div class="input-group">
+            <label for="apiKey"><i class="fa-solid fa-key"></i> مفتاح الـ API:</label>
+            <input type="password" id="apiKey" placeholder="ضع مفتاحك هنا لضمان الخصوصية...">
+        </div>
+
+        <div class="input-actions-bar">
+            <!-- زر الميكروفون الجديد -->
+            <button id="micBtn" class="tool-btn"><i class="fa-solid fa-microphone"></i> تحدث</button>
+
+            <!-- مجموعة أزرار الصور -->
+            <div class="file-camera-group">
+                <input type="file" id="imageUpload" accept="image/*" style="display:none;">
+                <button onclick="document.getElementById('imageUpload').click()" class="tool-btn"><i class="fa-solid fa-file-image"></i> اختر ملف صورة</button>
+                
+                <!-- زر الكاميرا الجديد -->
+                <button id="cameraBtn" class="tool-btn"><i class="fa-solid fa-camera"></i> التقط صورة</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <img id="imagePreview" alt="معاينة الصورة">
+        </div>
+
+        <div class="input-group">
+            <label for="prompt"><i class="fa-solid fa-pen-to-square"></i> سؤالك:</label>
+            <textarea id="prompt" placeholder="اكتب سؤالك، أو تحدث، أو صور المسألة..."></textarea>
+        </div>
+
+        <div class="actions">
+            <button onclick="runGemini()" class="main-submit-btn"><i class="fa-solid fa-rocket"></i> حل المسألة</button>
+        </div>
+
+        <div class="loader" id="loader">
+            <i class="fa-solid fa-circle-notch spin"></i> جاري التحليل والحل...
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <label><i class="fa-solid fa-check-circle" style="color: var(--success);"></i> الحل المفصل:</label>
+            <!-- هذا هو الـ div الذي سيتم عرض النتائج فيه، بما في ذلك المعادلات الرياضية -->
+            <div class="result-box" id="output"></div>
+        </div>
+    </div>
+
+    <!-- نافذة الكاميرا المنبثقة (Modal) -->
+    <div id="cameraModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h2>التقاط صورة المسألة</h2>
+            <video id="videoStream" autoplay></video>
+            <button id="capturePhotoBtn" class="capture-btn"><i class="fa-solid fa-camera-retro"></i> التقاط</button>
+            <canvas id="canvasHidden"></canvas>
+        </div>
+    </div>
+
+    <script type="module">
+        import { GoogleGenAI } from "@google/genai";
+
+        const imageUpload = document.getElementById('imageUpload');
+        const imagePreview = document.getElementById('imagePreview');
+        const promptTextarea = document.getElementById('prompt');
+        let base64Image = null;
+        let mimeType = null;
+
+        // --- 1. التعامل مع رفع الصور من ملف ---
+        imageUpload.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                mimeType = file.type;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    base64Image = e.target.result.split(',')[1];
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- 2. منطق الميكروفون (Web Speech API) ---
+        const micBtn = document.getElementById('micBtn');
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA'; // اللغة العربية (المملكة العربية السعودية)
+            recognition.continuous = false; // لا يستمع باستمرار، يتوقف بعد انتهاء الجملة
+            recognition.interimResults = false; // لا يعرض نتائج مؤقتة
+
+            micBtn.addEventListener('click', () => {
+                if (micBtn.classList.contains('listening')) {
+                    recognition.stop();
+                } else {
+                    recognition.start();
+                }
+            });
+
+            recognition.onstart = () => {
+                micBtn.classList.add('listening');
+                micBtn.innerHTML = '<i class="fa-solid fa-microphone-slash"></i> جاري الاستماع...';
+            };
+
+            recognition.onend = () => {
+                micBtn.classList.remove('listening');
+                micBtn.innerHTML = '<i class="fa-solid fa-microphone"></i> تحدث';
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                promptTextarea.value = (promptTextarea.value + ' ' + transcript).trim();
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Mic error', event.error);
+                alert(`خطأ في التعرف على الصوت: ${event.error}. تأكد من تفعيل الميكروفون.`);
+                micBtn.classList.remove('listening');
+                micBtn.innerHTML = '<i class="fa-solid fa-microphone"></i> تحدث';
+            };
+        } else {
+            micBtn.style.display = 'none';
+            console.log('Web Speech API ليس مدعوماً في هذا المتصفح.');
+        }
+
+        // --- 3. منطق الكاميرا (MediaDevices API) ---
+        const cameraBtn = document.getElementById('cameraBtn');
+        const cameraModal = document.getElementById('cameraModal');
+        const closeModal = document.getElementById('closeModal');
+        const videoStream = document.getElementById('videoStream');
+        const capturePhotoBtn = document.getElementById('capturePhotoBtn');
+        const canvasHidden = document.getElementById('canvasHidden');
+        let currentStream = null;
+
+        cameraBtn.addEventListener('click', async () => {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                cameraModal.style.display = 'block';
+                try {
+                    // طلب الوصول للكاميرا
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                    currentStream = stream;
+                    videoStream.srcObject = stream;
+                } catch (err) {
+                    console.error('Camera access error', err);
+                    alert('لم نتمكن من الوصول للكاميرا. تأكد من إعطاء الصلاحيات للمتصفح.');
+                    cameraModal.style.display = 'none';
+                }
+            } else {
+                alert('الوصول للكاميرا ليس مدعوماً في هذا المتصفح.');
+            }
+        });
+
+        // إغلاق نافذة الكاميرا
+        function closeAndStopCamera() {
+            cameraModal.style.display = 'none';
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                videoStream.srcObject = null;
+            }
+        }
+
+        closeModal.addEventListener('click', closeAndStopCamera);
+        window.onclick = (event) => { if (event.target == cameraModal) closeAndStopCamera(); }
+
+        // التقاط الصورة من الفيديو
+        capturePhotoBtn.addEventListener('click', () => {
+            const context = canvasHidden.getContext('2d');
+            canvasHidden.width = videoStream.videoWidth;
+            canvasHidden.height = videoStream.videoHeight;
+            context.drawImage(videoStream, 0, 0, canvasHidden.width, canvasHidden.height);
+
+            // تحويل الصورة في الكانفاس لصيغة base64
+            const dataUrl = canvasHidden.toDataURL('image/png');
+            imagePreview.src = dataUrl;
+            imagePreview.style.display = 'block';
+            base64Image = dataUrl.split(',')[1];
+            mimeType = 'image/png';
+
+            closeAndStopCamera();
+        });
+
+
+        // --- 4. تشغيل الذكاء الاصطناعي ودمج MathJax ---
+        window.runGemini = async function() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const prompt = document.getElementById('prompt').value.trim();
+            const output = document.getElementById('output');
+            const loader = document.getElementById('loader');
+            const resultContainer = document.getElementById('resultContainer');
+
+            if (!apiKey) { alert("⚠️ يرجى إدخال مفتاح الـ API أولاً!"); return; }
+            if (!prompt && !base64Image) { alert("⚠️ يرجى كتابة سؤال، أو التحدث، أو رفع/التقاط صورة!"); return; }
+
+            // تجهيز الواجهة للتحميل
+            loader.style.display = 'block';
+            resultContainer.style.display = 'none';
+            output.innerHTML = "";
+
+            try {
+                const ai = new GoogleGenAI({ apiKey: apiKey });
+                
+                // تجهيز المحتوى (نص + صورة إن وجدت)
+                let contents = [];
+                if (prompt) contents.push(prompt);
+                
+                if (base64Image && mimeType) {
+                    contents.push({
+                        inlineData: {
+                            data: base64Image,
+                            mimeType: mimeType
+                        }
+                    });
+                }
+
+                // استخدام الموديل المتفق عليه
+                const response = await ai.models.generateContent({
+                    model: 'gemini-flash-latest',
+                    contents: contents,
+                });
+                
+                // عرض النتيجة بنجاح
+                loader.style.display = 'none';
+                resultContainer.style.display = 'block';
+                
+                // تنسيق بسيط للنص المرتجع (للنقاط العريضة والمائلة)
+                let formattedText = response.text
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>');
+                
+                output.innerHTML = formattedText;
+
+                // --- النقطة السحرية هنا! ---
+                // نطلب من MathJax أن يبحث عن الأكواد في الـ div الخاص بالنتائج ويقوم بتصييرها
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    MathJax.typesetPromise([output]).catch((err) => console.log('MathJax typeset failed: ' + err.message));
+                }
+
+            } catch (error) {
+                loader.style.display = 'none';
+                resultContainer.style.display = 'block';
+                output.innerHTML = `<span style="color: var(--danger); font-weight: bold;"><i class="fa-solid fa-triangle-exclamation"></i> حدث خطأ: ${error.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>
